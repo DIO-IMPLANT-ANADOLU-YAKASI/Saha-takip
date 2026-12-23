@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIO Implant | Anadolu Yakası Saha Satış Portalı</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --dio-navy: #0a2540;
+      --dio-blue: #005696;
+      --dio-cyan: #009fe3;
+      --dio-bg: #f4f7fb;
+      --dio-card: #ffffff;
+      --dio-border: #dce5f0;
+      --text-dark: #1a2b3c;
+      --text-muted: #5c7080;
+      --green: #0f9d58;
+      --amber: #f4a100;
+      --red: #d93025;
+      --purple: #6a1b9a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--dio-bg); color: var(--text-dark); line-height: 1.45; }
+
+    /* HEADER */
+    .topbar {
+      background: linear-gradient(135deg, var(--dio-navy) 0%, var(--dio-blue) 100%);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 12px rgba(10,37,64,0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      background: #fff;
+      color: var(--dio-navy);
+      font-weight: 900;
+      letter-spacing: 1px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .brand-text h1 { font-size: 16px; font-weight: 700; }
+    .brand-text p { font-size: 12px; opacity: 0.85; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .sync-dot.err { background: #f87171; }
+    .sync-dot.load { background: #facc15; }
+
+    .btn-mgr {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mgr.active { background: #f4a100; border-color: #f4a100; color: #0a2540; }
+
+    .container { max-width: 1200px; margin: 16px auto; padding: 0 12px 40px; }
+
+    .card {
+      background: var(--dio-card);
+      border: 1px solid var(--dio-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(10,37,64,0.04);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dio-navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ALERT BANNER FOR MANAGER */
+    .mgr-alert {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mgr-alert button {
+      background: #ea580c; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+
+    /* KPI GRID */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--dio-border);
+      border-left: 4px solid var(--dio-blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-card.green { border-left-color: var(--green); }
+    .kpi-card.amber { border-left-color: var(--amber); }
+    .kpi-card.cyan { border-left-color: var(--dio-cyan); }
+    .kpi-card.purple { border-left-color: var(--purple); }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--dio-navy); margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--dio-navy); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--dio-border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .field textarea { resize: vertical; min-height: 60px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .chip {
+      border: 1px solid var(--dio-border);
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected { background: var(--dio-blue); color: #fff; border-color: var(--dio-blue); }
+
+    .seg-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    @media (min-width: 640px) { .seg-group { grid-template-columns: repeat(4, 1fr); } }
+    .seg-btn {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--dio-border);
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active[data-seg="Soğuk"] { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+    .seg-btn.active[data-seg="Ilık"] { background: #fef3c7; border-color: #d97706; color: #b45309; }
+    .seg-btn.active[data-seg="Sıcak"] { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .seg-btn.active[data-seg="Satış Kapandı"] { background: #0a2540; border-color: #0a2540; color: #fff; }
+
+    .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .type-btn {
+      padding: 8px; border-radius: 8px; border: 1px solid var(--dio-border); background: #f8fafc;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .type-btn.active[data-type="Yeni"] { background: #f3e8ff; border-color: #9333ea; color: #6b21a8; }
+    .type-btn.active[data-type="Cari"] { background: #e2e8f0; border-color: #475569; color: #1e293b; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--dio-blue) 0%, var(--dio-navy) 100%);
+      color: #fff; border: none; padding: 11px 18px; border-radius: 8px;
+      font-size: 14px; font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .btn-primary:disabled { opacity: 0.6; }
+
+    /* FILTERS & REPORT BUTTONS */
+    .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .filter-bar select, .filter-bar input {
+      padding: 7px 9px; border: 1px solid var(--dio-border); border-radius: 8px; font-size: 12px; background: #fff;
+    }
+    .report-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .r-btn {
+      border: none; padding: 9px 13px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .r-btn.pipe { background: #d97706; }
+    .r-btn.visit { background: var(--dio-blue); }
+    .r-btn.sales { background: var(--green); }
+    .r-btn.excel { background: #1e293b; }
+
+    /* CHARTS */
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .chart-box {
+      border: 1px solid var(--dio-border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+    .chart-box h3 { font-size: 12px; color: var(--dio-navy); margin-bottom: 8px; font-weight: 700; }
+    .chart-wrap { position: relative; height: 220px; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 920px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--dio-border); text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--dio-navy); font-weight: 700; font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-soguk { background: #e0f2fe; color: #0369a1; }
+    .b-ilik { background: #fef3c7; color: #b45309; }
+    .b-sicak { background: #dcfce7; color: #15803d; }
+    .b-satis { background: #0a2540; color: #fff; }
+    .b-yeni { background: #f3e8ff; color: #6b21a8; }
+    .b-cari { background: #e2e8f0; color: #334155; }
+    .b-bekle { background: #ffedd5; color: #c2410c; }
+    .b-onay { background: #dcfce7; color: #166534; }
+    .b-revize { background: #fee2e2; color: #991b1b; }
+    .b-goruldu { background: #e0f2fe; color: #075985; }
+
+    .act-btn {
+      border: none; border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 600;
+      cursor: pointer; margin: 1px;
+    }
+    .act-sale { background: #0f9d58; color: #fff; }
+    .act-del { background: #fee2e2; color: #b91c1c; }
+    .act-mgr { background: #e2e8f0; color: #0f172a; }
+    .act-mgr.ok { background: #dcfce7; color: #166534; }
+    .act-mgr.rev { background: #fee2e2; color: #991b1b; }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(10,37,64,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 12px;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 420px; padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .modal h3 { color: var(--dio-navy); margin-bottom: 10px; font-size: 16px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .btn-sec { background: #e2e8f0; color: #1e293b; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+    /* PRINT / PDF CORPORATE TEMPLATE */
+    #printArea { display: none; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #printArea {
+        display: block !important;
+        position: relative;
+        color: #1a2b3c;
+        padding: 4px;
+      }
+      .pdf-watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-24deg);
+        font-size: 92px;
+        font-weight: 900;
+        letter-spacing: 12px;
+        color: rgba(0, 86, 150, 0.05);
+        pointer-events: none;
+        z-index: 0;
+        white-space: nowrap;
+      }
+      .pdf-header {
+        position: relative; z-index: 1;
+        background: linear-gradient(135deg, #0a2540 0%, #005696 100%);
+        color: #fff;
+        padding: 14px 18px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .pdf-header .p-logo {
+        background: #fff; color: #0a2540; font-weight: 900; padding: 5px 10px;
+        border-radius: 5px; font-size: 16px; letter-spacing: 1px; margin-right: 10px;
+      }
+      .pdf-kpis {
+        position: relative; z-index: 1;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+      }
+      .pdf-kpi {
+        border: 1px solid #cbd5e1; border-left: 4px solid #005696;
+        border-radius: 6px; padding: 8px 10px; background: #f8fafc;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .pdf-kpi .pk-l { font-size: 10px; color: #475569; font-weight: 700; text-transform: uppercase; }
+      .pdf-kpi .pk-v { font-size: 17px; color: #0a2540; font-weight: 800; }
+      .pdf-charts {
+        position: relative; z-index: 1;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+        page-break-inside: avoid;
+      }
+      .pdf-charts.three { grid-template-columns: 1fr 1fr 1fr; }
+      .pdf-chart-img {
+        border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; text-align: center; background: #fff;
+      }
+      .pdf-chart-img img { max-width: 100%; max-height: 185px; object-fit: contain; }
+      .pdf-chart-img h4 { font-size: 11px; color: #0a2540; margin-bottom: 4px; }
+      .pdf-table {
+        position: relative; z-index: 1;
+        width: 100%; border-collapse: collapse; font-size: 10px; min-width: 0;
+      }
+      .pdf-table th {
+        background: #0a2540 !important; color: #fff !important;
+        padding: 6px; text-align: left; font-size: 10px;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .pdf-table td { border-bottom: 1px solid #cbd5e1; padding: 5px 6px; vertical-align: top; }
+      .pdf-footer {
+        position: relative; z-index: 1;
+        margin-top: 14px; display: flex; justify-content: space-between; font-size: 10px; color: #64748b;
+        border-top: 1px solid #cbd5e1; padding-top: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="no-print">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">DIO</div>
+      <div class="brand-text">
+        <h1>DIO Implant | Anadolu Yakası Saha Satış Portalı</h1>
+        <p>Günlük Klinik Ziyaret, Teklif Onayı ve Satış Raporlama Sistemi</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="sync-pill"><span class="sync-dot load" id="syncDot"></span><span id="syncText">Bağlanıyor...</span></div>
+      <button class="btn-mgr" id="mgrToggleBtn" onclick="toggleManagerMode()">🔒 Müdür Modu</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- MANAGER ALERT -->
+    <div class="mgr-alert" id="mgrAlert">
+      <span id="mgrAlertText">⏳ Onay veya inceleme bekleyen kayıtlar var.</span>
+      <button onclick="filterPendingOnly()">Sadece Bekleyenleri Göster</button>
+    </div>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Toplam Ziyaret</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiSplit">0 Yeni / 0 Cari</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Fiyat Verilen</div>
+        <div class="kpi-value" id="kpiPrice">0</div>
+        <div class="kpi-sub" id="kpiPending">0 onay bekliyor</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Sıcak / Ilık (Pipeline)</div>
+        <div class="kpi-value" id="kpiHot">0</div>
+        <div class="kpi-sub">Potansiyel satış</div>
+      </div>
+      <div class="kpi-card cyan">
+        <div class="kpi-label">Satış Kapandı</div>
+        <div class="kpi-value" id="kpiSales">0</div>
+        <div class="kpi-sub" id="kpiRev">0 USD</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Ort. Kapanış (Yeni Klinik)</div>
+        <div class="kpi-value" id="kpiAvgDays">-</div>
+        <div class="kpi-sub">İlk ziyaret → Sipariş</div>
+      </div>
+    </section>
+
+    <!-- DATA ENTRY FORM -->
+    <section class="card">
+      <div class="card-title">
+        <span>➕ Yeni Klinik Ziyareti / Satış Kaydı</span>
+        <span style="font-size:11px; color:var(--text-muted); font-weight:500;">Saat kayıt anında otomatik alınır</span>
+      </div>
+      <form id="visitForm" onsubmit="return saveRecord(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Satış Temsilcisi *</label>
+            <select id="repInput" required>
+              <option value="">Seçiniz...</option>
+              <option>Temsilci 1</option>
+              <option>Temsilci 2</option>
+              <option>Temsilci 3</option>
+              <option>Temsilci 4</option>
+              <option>Temsilci 5</option>
+              <option>Temsilci 6</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ziyaret Tarihi *</label>
+            <input type="date" id="dateInput" required />
+          </div>
+          <div class="field">
+            <label>İlçe (Anadolu Yakası) *</label>
+            <select id="districtInput" required>
+              <option value="">Seçiniz...</option>
+              <option>Ataşehir</option>
+              <option>Beykoz</option>
+              <option>Çekmeköy</option>
+              <option>Kadıköy</option>
+              <option>Kartal</option>
+              <option>Maltepe</option>
+              <option>Pendik</option>
+              <option>Sancaktepe</option>
+              <option>Sultanbeyli</option>
+              <option>Şile</option>
+              <option>Tuzla</option>
+              <option>Ümraniye</option>
+              <option>Üsküdar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Müşteri Tipi *</label>
+            <div class="type-toggle">
+              <button type="button" class="type-btn active" data-type="Yeni" onclick="selectType('Yeni')">🆕 Yeni Klinik</button>
+              <button type="button" class="type-btn" data-type="Cari" onclick="selectType('Cari')">🏢 Mevcut Cari</button>
+            </div>
+          </div>
+          <div class="field full">
+            <label>Klinik / Hekim Adı *</label>
+            <input type="text" id="clinicInput" placeholder="Örn: Özel Maltepe Diş Polikliniği - Dr. Ahmet Yılmaz" required />
+          </div>
+          <div class="field full">
+            <label>Görüşülen Ürünler / Sistemler</label>
+            <div class="chip-group" id="productChips">
+              <span class="chip" onclick="this.classList.toggle('selected')">UF II / UF III</span>
+              <span class="chip" onclick="this.classList.toggle('selected')">DIOnavi</span>
+              <span class="chip" onclick="this.classList.toggle('selected')">Prosthetic / Abutment</span>
+              <span class="chip" onclick="this.classList.toggle('selected')">UV Activator</span>
+              <span class="chip" onclick="this.classList.toggle('selected')">Cerrahi Set</span>
+              <span class="chip" onclick="this.classList.toggle('selected')">Diğer</span>
+            </div>
+          </div>
+          <div class="field full">
+            <label>Satış Aşaması (Segment) *</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn active" data-seg="Soğuk" onclick="selectSeg('Soğuk')">🔵 Soğuk</button>
+              <button type="button" class="seg-btn" data-seg="Ilık" onclick="selectSeg('Ilık')">🟡 Ilık</button>
+              <button type="button" class="seg-btn" data-seg="Sıcak" onclick="selectSeg('Sıcak')">🟢 Sıcak</button>
+              <button type="button" class="seg-btn" data-seg="Satış Kapandı" onclick="selectSeg('Satış Kapandı')">✅ Satış Kapandı</button>
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin-top:4px;">
+              <input type="checkbox" id="priceGivenCheck" onchange="togglePriceBox()" style="width:auto;" />
+              Fiyat / Teklif Verildi (Müdür Onayı Düşer)
+            </label>
+          </div>
+          <div class="field" id="priceNoteWrap" style="display:none;">
+            <label>Verilen Fiyat / Teklif Notu</label>
+            <input type="text" id="priceNoteInput" placeholder="Örn: 100'lü paket - 9.500 USD" />
+          </div>
+          <div class="field" id="saleAmountWrap" style="display:none;">
+            <label>Satış Tutarı</label>
+            <input type="number" id="saleAmountInput" placeholder="Örn: 9500" min="0" step="0.01" />
+          </div>
+          <div class="field" id="saleCurrencyWrap" style="display:none;">
+            <label>Para Birimi</label>
+            <select id="saleCurrencyInput">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="TL">TL (₺)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Görüşme Özeti & Sonraki Takip Notu</label>
+            <textarea id="summaryInput" placeholder="Konuşulan konular, rakip marka, demo talebi, haftaya tekrar aranacak tarih..."></textarea>
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn-primary" id="saveBtn">Kaydı Sisteme Ekle</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- FILTERS & REPORTS -->
+    <section class="card">
+      <div class="card-title">
+        <span>🔍 Filtreler & Kurumsal PDF / Excel Raporlar</span>
+      </div>
+      <div class="filter-bar">
+        <select id="fRep" onchange="render()">
+          <option value="">Tüm Temsilciler</option>
+          <option>Temsilci 1</option><option>Temsilci 2</option><option>Temsilci 3</option>
+          <option>Temsilci 4</option><option>Temsilci 5</option><option>Temsilci 6</option>
+        </select>
+        <select id="fDistrict" onchange="render()">
+          <option value="">Tüm İlçeler</option>
+          <option>Ataşehir</option><option>Beykoz</option><option>Çekmeköy</option>
+          <option>Kadıköy</option><option>Kartal</option><option>Maltepe</option>
+          <option>Pendik</option><option>Sancaktepe</option><option>Sultanbeyli</option>
+          <option>Şile</option><option>Tuzla</option><option>Ümraniye</option><option>Üsküdar</option>
+        </select>
+        <select id="fType" onchange="render()">
+          <option value="">Tümü (Yeni + Cari)</option>
+          <option value="Yeni">🆕 Sadece Yeni Klinik</option>
+          <option value="Cari">🏢 Sadece Mevcut Cari</option>
+        </select>
+        <select id="fSeg" onchange="render()">
+          <option value="">Tüm Segmentler</option>
+          <option value="Soğuk">Soğuk</option>
+          <option value="Ilık">Ilık</option>
+          <option value="Sıcak">Sıcak</option>
+          <option value="Satış Kapandı">Satış Kapandı</option>
+        </select>
+        <select id="fMgr" onchange="render()">
+          <option value="">Müdür Durumu (Tümü)</option>
+          <option value="Bekliyor">⏳ Onay Bekliyor</option>
+          <option value="Görüldü">👁 Müdür Gördü</option>
+          <option value="Onaylandı">✅ Onaylandı</option>
+          <option value="Revize">↩ Revize İstendi</option>
+        </select>
+        <input type="date" id="fStart" onchange="render()" title="Başlangıç Tarihi" />
+        <input type="date" id="fEnd" onchange="render()" title="Bitiş Tarihi" />
+      </div>
+      <div class="report-btns">
+        <button class="r-btn pipe" onclick="generatePDF('pipeline')">📄 Potansiyel Satışlar PDF</button>
+        <button class="r-btn visit" onclick="generatePDF('visits')">📊 Ziyaret Durum Raporu PDF</button>
+        <button class="r-btn sales" onclick="generatePDF('sales')">🏆 Toplam Satışlar PDF</button>
+        <button class="r-btn excel" onclick="exportCSV()">📥 Excel (CSV) İndir</button>
+      </div>
+    </section>
+
+    <!-- LIVE CHARTS -->
+    <section class="card">
+      <div class="card-title"><span>📈 Canlı Performans Grafikleri</span></div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>Segment Dağılımı</h3>
+          <div class="chart-wrap"><canvas id="chartSeg"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>Yeni Klinik vs. Mevcut Cari</h3>
+          <div class="chart-wrap"><canvas id="chartType"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>Temsilci Bazlı Ziyaret & Satış</h3>
+          <div class="chart-wrap"><canvas id="chartRep"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <h3>İlçe Yoğunluğu</h3>
+          <div class="chart-wrap"><canvas id="chartDist"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLE -->
+    <section class="card">
+      <div class="card-title">
+        <span>📋 Ziyaret ve Satış Kayıtları (<span id="rowCount">0</span>)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih / Saat</th>
+              <th>Temsilci</th>
+              <th>İlçe</th>
+              <th>Tip</th>
+              <th>Klinik / Hekim</th>
+              <th>Ürünler</th>
+              <th>Segment</th>
+              <th>Fiyat / Tutar</th>
+              <th>Müdür Durumu</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="10" style="text-align:center; padding:20px; color:var(--text-muted);">Kayıtlar yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- SALE CONVERSION MODAL -->
+<div class="modal-bg" id="saleModal">
+  <div class="modal">
+    <h3>✅ Satışa Çevir (Sipariş Alındı)</h3>
+    <p id="saleModalClinic" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></p>
+    <div class="field" style="margin-bottom:8px;">
+      <label>Satış / Sipariş Tarihi *</label>
+      <input type="date" id="mSaleDate" />
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <label>Satış Tutarı *</label>
+      <input type="number" id="mSaleAmount" placeholder="Örn: 12000" min="0" step="0.01" />
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <label>Para Birimi</label>
+      <select id="mSaleCurrency">
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="TL">TL (₺)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Paket / Sipariş Notu</label>
+      <input type="text" id="mSaleNote" placeholder="Örn: 100'lü UF III + Cerrahi Set" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeSaleModal()">İptal</button>
+      <button class="btn-primary" style="width:auto;" onclick="confirmSaleConversion()">Satışı Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- CORPORATE PDF PRINT AREA -->
+<div id="printArea"></div>
+
+<script>
+  const BIN_ID = "6b2c07f920bef432c741ca62";
+  const MASTER_KEY = "$2a$10$UZuRJVTrjNwFfIFbL9rTwOvn/Di/RnMtmf8pn3NO5tecw/9E/l8hy";
+  const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+  const MANAGER_PIN = "1234";
+
+  let records = [];
+  let selectedType = "Yeni";
+  let selectedSeg = "Soğuk";
+  let isManager = false;
+  let activeSaleId = null;
+
+  let charts = {};
+
+  document.getElementById("dateInput").value = new Date().toISOString().split("T")[0];
+  document.getElementById("mSaleDate").value = new Date().toISOString().split("T")[0];
+
+  function setSync(state, text) {
+    const dot = document.getElementById("syncDot");
+    dot.className = "sync-dot" + (state === "err" ? " err" : state === "load" ? " load" : "");
+    document.getElementById("syncText").textContent = text;
+  }
+
+  function selectType(t) {
+    selectedType = t;
+    document.querySelectorAll(".type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === t));
+  }
+
+  function selectSeg(s) {
+    selectedSeg = s;
+    document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.seg === s));
+    const isSale = s === "Satış Kapandı";
+    document.getElementById("saleAmountWrap").style.display = isSale ? "flex" : "none";
+    document.getElementById("saleCurrencyWrap").style.display = isSale ? "flex" : "none";
+  }
+
+  function togglePriceBox() {
+    const checked = document.getElementById("priceGivenCheck").checked;
+    document.getElementById("priceNoteWrap").style.display = checked ? "flex" : "none";
+  }
+
+  function toggleManagerMode() {
+    if (isManager) {
+      isManager = false;
+      document.getElementById("mgrToggleBtn").classList.remove("active");
+      document.getElementById("mgrToggleBtn").textContent = "🔒 Müdür Modu";
+      render();
+      return;
+    }
+    const pin = prompt("Müdür Modu şifresini girin:");
+    if (pin === MANAGER_PIN) {
+      isManager = true;
+      document.getElementById("mgrToggleBtn").classList.add("active");
+      document.getElementById("mgrToggleBtn").textContent = "🔓 Müdür Modu Açık";
+      render();
+    } else if (pin !== null) {
+      alert("Hatalı şifre!");
+    }
+  }
+
+  function filterPendingOnly() {
+    document.getElementById("fMgr").value = "Bekliyor";
+    render();
+  }
+
+  async function loadRecords() {
+    try {
+      setSync("load", "Yükleniyor...");
+      const res = await fetch(API_URL + "/latest", {
+        headers: { "X-Master-Key": MASTER_KEY }
+      });
+      const data = await res.json();
+      records = Array.isArray(data.record) ? data.record : (data.record?.records || []);
+      setSync("ok", "Ortak veritabanı bağlı");
+      render();
+    } catch (e) {
+      setSync("err", "Bağlantı hatası");
+      console.error(e);
+    }
+  }
+
+  async function syncRecords() {
+    try {
+      setSync("load", "Kaydediliyor...");
+      await fetch(API_URL, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": MASTER_KEY
+        },
+        body: JSON.stringify({ records })
+      });
+      setSync("ok", "Kaydedildi");
+      render();
+      return true;
+    } catch (e) {
+      setSync("err", "Kayıt hatası");
+      alert("Kayıt sırasında hata oluştu.");
+      return false;
+    }
+  }
+
+  async function saveRecord(e) {
+    e.preventDefault();
+    const products = [...document.querySelectorAll("#productChips .chip.selected")].map(c => c.textContent);
+    const priceGiven = document.getElementById("priceGivenCheck").checked;
+    const isSale = selectedSeg === "Satış Kapandı";
+    const dateVal = document.getElementById("dateInput").value;
+
+    const newRec = {
+      id: Date.now().toString(),
+      createdAt: Date.now(),
+      date: dateVal,
+      rep: document.getElementById("repInput").value,
+      district: document.getElementById("districtInput").value,
+      customerType: selectedType,
+      clinic: document.getElementById("clinicInput").value.trim(),
+      products,
+      segment: selectedSeg,
+      priceGiven,
+      priceNote: priceGiven ? document.getElementById("priceNoteInput").value.trim() : "",
+      saleAmount: isSale ? Number(document.getElementById("saleAmountInput").value) || 0 : 0,
+      saleCurrency: isSale ? document.getElementById("saleCurrencyInput").value : "USD",
+      saleDate: isSale ? dateVal : "",
+      summary: document.getElementById("summaryInput").value.trim(),
+      mgrStatus: (priceGiven || isSale) ? "Bekliyor" : "",
+      mgrNote: ""
+    };
+
+    records.push(newRec);
+    const ok = await syncRecords();
+    if (ok) {
+      document.getElementById("clinicInput").value = "";
+      document.getElementById("priceNoteInput").value = "";
+      document.getElementById("saleAmountInput").value = "";
+      document.getElementById("summaryInput").value = "";
+      document.getElementById("priceGivenCheck").checked = false;
+      togglePriceBox();
+      document.querySelectorAll("#productChips .chip.selected").forEach(c => c.classList.remove("selected"));
+      selectSeg("Soğuk");
+    }
+    return false;
+  }
+
+  function formatDate(d) {
+    if (!d) return "-";
+    const [y, m, day] = d.split("-");
+    return y && m && day ? `${day}.${m}.${y}` : d;
+  }
+
+  function formatTime(ts) {
+    if (!ts) return "-";
+    return new Date(ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function daysBetween(startStr, endStr) {
+    if (!startStr || !endStr) return null;
+    const s = new Date(startStr + "T00:00:00");
+    const e = new Date(endStr + "T00:00:00");
+    const diff = Math.round((e - s) / (1000 * 60 * 60 * 24));
+    return diff >= 0 ? diff : 0;
+  }
+
+  function getFiltered() {
+    const fRep = document.getElementById("fRep").value;
+    const fDist = document.getElementById("fDistrict").value;
+    const fType = document.getElementById("fType").value;
+    const fSeg = document.getElementById("fSeg").value;
+    const fMgr = document.getElementById("fMgr").value;
+    const fStart = document.getElementById("fStart").value;
+    const fEnd = document.getElementById("fEnd").value;
+
+    return records.filter(r => {
+      if (fRep && r.rep !== fRep) return false;
+      if (fDist && r.district !== fDist) return false;
+      if (fType && r.customerType !== fType) return false;
+      if (fSeg && r.segment !== fSeg) return false;
+      if (fMgr && r.mgrStatus !== fMgr) return false;
+      if (fStart && r.date < fStart) return false;
+      if (fEnd && r.date > fEnd) return false;
+      return true;
+    }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  }
+
+  function render() {
+    const list = getFiltered();
+    document.getElementById("rowCount").textContent = list.length;
+
+    const totalNew = list.filter(r => r.customerType === "Yeni").length;
+    const totalCari = list.filter(r => r.customerType === "Cari").length;
+    const priceCnt = list.filter(r => r.priceGiven).length;
+    const pendingCnt = list.filter(r => r.mgrStatus === "Bekliyor").length;
+    const hotCnt = list.filter(r => r.segment === "Sıcak" || r.segment === "Ilık").length;
+    const sales = list.filter(r => r.segment === "Satış Kapandı");
+    const totalRev = sales.reduce((acc, r) => acc + (Number(r.saleAmount) || 0), 0);
+
+    const newSalesDays = sales
+      .filter(r => r.customerType === "Yeni" && r.saleDate)
+      .map(r => daysBetween(r.date, r.saleDate))
+      .filter(d => d !== null);
+    const avgDays = newSalesDays.length
+      ? Math.round(newSalesDays.reduce((a, b) => a + b, 0) / newSalesDays.length) + " gün"
+      : "-";
+
+    document.getElementById("kpiTotal").textContent = list.length;
+    document.getElementById("kpiSplit").textContent = `${totalNew} Yeni / ${totalCari} Cari`;
+    document.getElementById("kpiPrice").textContent = priceCnt;
+    document.getElementById("kpiPending").textContent = `${pendingCnt} onay bekliyor`;
+    document.getElementById("kpiHot").textContent = hotCnt;
+    document.getElementById("kpiSales").textContent = sales.length;
+    document.getElementById("kpiRev").textContent = `${totalRev.toLocaleString("tr-TR")} (Toplam)`;
+    document.getElementById("kpiAvgDays").textContent = avgDays;
+
+    const alertBox = document.getElementById("mgrAlert");
+    if (isManager && pendingCnt > 0) {
+      alertBox.style.display = "flex";
+      document.getElementById("mgrAlertText").textContent = `⏳ Onay veya inceleme bekleyen ${pendingCnt} kayıt var.`;
+    } else {
+      alertBox.style.display = "none";
+    }
+
+    const tbody = document.getElementById("tableBody");
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:18px; color:#64748b;">Bu filtreye uygun kayıt bulunamadı.</td></tr>`;
+    } else {
+      tbody.innerHTML = list.map(r => {
+        const segCls = r.segment === "Soğuk" ? "b-soguk" : r.segment === "Ilık" ? "b-ilik" : r.segment === "Sıcak" ? "b-sicak" : "b-satis";
+        const typeBadge = r.customerType === "Yeni" ? `<span class="badge b-yeni">YENİ</span>` : `<span class="badge b-cari">CARİ</span>`;
+        let mgrBadge = "-";
+        if (r.mgrStatus === "Bekliyor") mgrBadge = `<span class="badge b-bekle">⏳ Bekliyor</span>`;
+        else if (r.mgrStatus === "Görüldü") mgrBadge = `<span class="badge b-goruldu">👁 Görüldü</span>`;
+        else if (r.mgrStatus === "Onaylandı") mgrBadge = `<span class="badge b-onay">✅ Onaylı</span>`;
+        else if (r.mgrStatus === "Revize") mgrBadge = `<span class="badge b-revize">↩ Revize</span>`;
+
+        const mgrBtns = isManager ? `
+          <div style="margin-top:4px;">
+            <button class="act-btn act-mgr" onclick="setMgrStatus('${r.id}','Görüldü')" title="Gördüm">👁</button>
+            <button class="act-btn act-mgr ok" onclick="setMgrStatus('${r.id}','Onaylandı')" title="Onayla">✅</button>
+            <button class="act-btn act-mgr rev" onclick="setMgrStatus('${r.id}','Revize')" title="Revize">↩</button>
+          </div>` : "";
+
+        const priceText = r.segment === "Satış Kapandı"
+          ? `<strong>${Number(r.saleAmount||0).toLocaleString("tr-TR")} ${r.saleCurrency||""}</strong>${r.customerType==="Yeni" ? `<div style="font-size:10px;color:#6b21a8;">${daysBetween(r.date, r.saleDate) ?? 0} günde kapandı</div>` : ""}`
+          : (r.priceGiven ? escapeHtml(r.priceNote || "Fiyat verildi") : "-");
+
+        return `<tr>
+          <td><strong>${formatDate(r.date)}</strong><div style="font-size:11px;color:#64748b;">${formatTime(r.createdAt)}</div></td>
+          <td>${escapeHtml(r.rep)}</td>
+          <td>${escapeHtml(r.district)}</td>
+          <td>${typeBadge}</td>
+          <td><strong>${escapeHtml(r.clinic)}</strong><div style="font-size:11px;color:#475569;">${escapeHtml(r.summary || "")}</div></td>
+          <td>${escapeHtml((r.products || []).join(", ") || "-")}</td>
+          <td><span class="badge ${segCls}">${r.segment}</span></td>
+          <td>${priceText}</td>
+          <td>${mgrBadge}${r.mgrNote ? `<div style="font-size:10px;color:#334155;margin-top:2px;">Not: ${escapeHtml(r.mgrNote)}</div>` : ""}${mgrBtns}</td>
+          <td>
+            ${r.segment !== "Satış Kapandı" ? `<button class="act-btn act-sale" onclick="openSaleModal('${r.id}')">Satışa Çevir</button>` : ""}
+            <button class="act-btn act-del" onclick="deleteRecord('${r.id}')">Sil</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    renderCharts(list);
+  }
+
+  function renderCharts(list) {
+    Object.values(charts).forEach(c => c && c.destroy());
+
+    const segCounts = ["Soğuk", "Ilık", "Sıcak", "Satış Kapandı"].map(s => list.filter(r => r.segment === s).length);
+    charts.seg = new Chart(document.getElementById("chartSeg"), {
+      type: "doughnut",
+      data: {
+        labels: ["Soğuk", "Ilık", "Sıcak", "Satış Kapandı"],
+        datasets: [{ data: segCounts, backgroundColor: ["#0284c7", "#f4a100", "#16a34a", "#0a2540"] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+    });
+
+    const newC = list.filter(r => r.customerType === "Yeni").length;
+    const cariC = list.filter(r => r.customerType === "Cari").length;
+    charts.type = new Chart(document.getElementById("chartType"), {
+      type: "doughnut",
+      data: {
+        labels: ["Yeni Klinik", "Mevcut Cari"],
+        datasets: [{ data: [newC, cariC], backgroundColor: ["#7e22ce", "#64748b"] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+    });
+
+    const reps = [...new Set(list.map(r => r.rep))];
+    charts.rep = new Chart(document.getElementById("chartRep"), {
+      type: "bar",
+      data: {
+        labels: reps,
+        datasets: [
+          { label: "Ziyaret", data: reps.map(rep => list.filter(r => r.rep === rep).length), backgroundColor: "#005696" },
+          { label: "Satış", data: reps.map(rep => list.filter(r => r.rep === rep && r.segment === "Satış Kapandı").length), backgroundColor: "#0f9d58" }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    const distMap = {};
+    list.forEach(r => distMap[r.district] = (distMap[r.district] || 0) + 1);
+    const distEntries = Object.entries(distMap).sort((a, b) => b[1] - a[1]);
+    charts.dist = new Chart(document.getElementById("chartDist"), {
+      type: "bar",
+      data: {
+        labels: distEntries.map(e => e[0]),
+        datasets: [{ label: "Ziyaret", data: distEntries.map(e => e[1]), backgroundColor: "#009fe3" }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+
+  async function setMgrStatus(id, status) {
+    const rec = records.find(r => r.id === id);
+    if (!rec) return;
+    const note = prompt(`Müdür notu (isteğe bağlı) — Durum: ${status}`, rec.mgrNote || "");
+    if (note === null) return;
+    rec.mgrStatus = status;
+    rec.mgrNote = note.trim();
+    await syncRecords();
+  }
+
+  function openSaleModal(id) {
+    activeSaleId = id;
+    const rec = records.find(r => r.id === id);
+    document.getElementById("saleModalClinic").textContent = rec ? `${rec.clinic} (${rec.customerType})` : "";
+    document.getElementById("mSaleDate").value = new Date().toISOString().split("T")[0];
+    document.getElementById("mSaleAmount").value = "";
+    document.getElementById("mSaleNote").value = "";
+    document.getElementById("saleModal").style.display = "flex";
+  }
+
+  function closeSaleModal() {
+    document.getElementById("saleModal").style.display = "none";
+    activeSaleId = null;
+  }
+
+  async function confirmSaleConversion() {
+    const rec = records.find(r => r.id === activeSaleId);
+    if (!rec) return;
+    rec.segment = "Satış Kapandı";
+    rec.saleDate = document.getElementById("mSaleDate").value;
+    rec.saleAmount = Number(document.getElementById("mSaleAmount").value) || 0;
+    rec.saleCurrency = document.getElementById("mSaleCurrency").value;
+    const extraNote = document.getElementById("mSaleNote").value.trim();
+    if (extraNote) rec.priceNote = extraNote;
+    rec.mgrStatus = "Bekliyor";
+    closeSaleModal();
+    await syncRecords();
+  }
+
+  async function deleteRecord(id) {
+    if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+    records = records.filter(r => r.id !== id);
+    await syncRecords();
+  }
+
+  function escapeHtml(text) {
+    return String(text || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function exportCSV() {
+    const list = getFiltered();
+    const header = ["Tarih","Saat","Temsilci","İlçe","Tip","Klinik","Ürünler","Segment","Fiyat Verildi","Fiyat/Teklif Notu","Satış Tutarı","Para Birimi","Satış Tarihi","Kapanış Süresi (Gün)","Müdür Durumu","Müdür Notu","Özet"];
+    const rows = list.map(r => [
+      formatDate(r.date),
+      formatTime(r.createdAt),
+      r.rep, r.district, r.customerType, r.clinic,
+      (r.products || []).join(" / "),
+      r.segment,
+      r.priceGiven ? "Evet" : "Hayır",
+      r.priceNote || "",
+      r.saleAmount || "",
+      r.saleCurrency || "",
+      formatDate(r.saleDate),
+      (r.segment === "Satış Kapandı" && r.customerType === "Yeni") ? (daysBetween(r.date, r.saleDate) ?? "") : "",
+      r.mgrStatus || "",
+      r.mgrNote || "",
+      r.summary || ""
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"));
+
+    const csv = "\uFEFF" + [header.join(";"), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `DIO_Implant_Rapor_${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+  }
+
+  function generatePDF(mode) {
+    const all = getFiltered();
+    let data = all;
+    let title = "Ziyaret Edilen Kliniklerin Durumu Raporu";
+    let subtitle = "Anadolu Yakası Saha Aktivite ve Performans Özeti";
+
+    if (mode === "pipeline") {
+      data = all.filter(r => r.segment === "Sıcak" || r.segment === "Ilık");
+      title = "Potansiyel Satışlar (Pipeline) Raporu";
+      subtitle = "Sıcak ve Ilık Takipteki Klinikler ve Verilen Teklifler";
+    } else if (mode === "sales") {
+      data = all.filter(r => r.segment === "Satış Kapandı");
+      title = "Toplam / Gerçekleşen Satışlar Raporu";
+      subtitle = "Kapanan Siparişler, Ciro ve Yeni Klinik Kapanış Süreleri";
+    }
+
+    const totalNew = data.filter(r => r.customerType === "Yeni").length;
+    const totalCari = data.filter(r => r.customerType === "Cari").length;
+    const totalRev = data.reduce((a, r) => a + (Number(r.saleAmount) || 0), 0);
+    const newSalesDays = data.filter(r => r.segment === "Satış Kapandı" && r.customerType === "Yeni")
+      .map(r => daysBetween(r.date, r.saleDate)).filter(d => d !== null);
+    const avgDays = newSalesDays.length
+      ? Math.round(newSalesDays.reduce((a, b) => a + b, 0) / newSalesDays.length) + " gün"
+      : "-";
+
+    const segImg = document.getElementById("chartSeg").toDataURL("image/png");
+    const typeImg = document.getElementById("chartType").toDataURL("image/png");
+    const repImg = document.getElementById("chartRep").toDataURL("image/png");
+
+    const rowsHtml = data.map(r => {
+      const days = (r.segment === "Satış Kapandı" && r.customerType === "Yeni")
+        ? `${daysBetween(r.date, r.saleDate) ?? 0} gün` : (r.segment === "Satış Kapandı" ? "Aynı gün (Cari)" : "-");
+      const priceCol = r.segment === "Satış Kapandı"
+        ? `<strong>${Number(r.saleAmount||0).toLocaleString("tr-TR")} ${r.saleCurrency||""}</strong>`
+        : escapeHtml(r.priceNote || (r.priceGiven ? "Fiyat verildi" : "-"));
+      return `<tr>
+        <td>${formatDate(r.date)} ${formatTime(r.createdAt)}</td>
+        <td>${escapeHtml(r.rep)}</td>
+        <td>${escapeHtml(r.district)}</td>
+        <td>${r.customerType === "Yeni" ? "<strong>YENİ</strong>" : "Cari"}</td>
+        <td><strong>${escapeHtml(r.clinic)}</strong><br><span style="color:#475569;">${escapeHtml(r.summary || "")}</span></td>
+        <td>${escapeHtml((r.products || []).join(", ") || "-")}</td>
+        <td>${r.segment}</td>
+        <td>${priceCol}</td>
+        <td>${mode === "sales" ? days : escapeHtml(r.mgrStatus || "-")}</td>
+      </tr>`;
+    }).join("");
+
+    document.getElementById("printArea").innerHTML = `
+      <div class="pdf-watermark">DIO IMPLANT</div>
+      <div class="pdf-header">
+        <div style="display:flex;align-items:center;">
+          <div class="p-logo">DIO</div>
+          <div>
+            <div style="font-size:16px;font-weight:800;">${title}</div>
+            <div style="font-size:11px;opacity:0.9;">${subtitle}</div>
+          </div>
+        </div>
+        <div style="text-align:right;font-size:11px;">
+          <div><strong>Rapor Tarihi:</strong> ${formatDate(new Date().toISOString().split("T")[0])}</div>
+          <div><strong>Bölge:</strong> İstanbul Anadolu Yakası</div>
+        </div>
+      </div>
+
+      <div class="pdf-kpis">
+        <div class="pdf-kpi"><div class="pk-l">Toplam Kayıt</div><div class="pk-v">${data.length}</div></div>
+        <div class="pdf-kpi"><div class="pk-l">Yeni / Mevcut Cari</div><div class="pk-v">${totalNew} / ${totalCari}</div></div>
+        <div class="pdf-kpi"><div class="pk-l">${mode === "sales" ? "Toplam Ciro" : "Fiyat Verilen"}</div><div class="pk-v">${mode === "sales" ? totalRev.toLocaleString("tr-TR") : data.filter(r=>r.priceGiven).length}</div></div>
+        <div class="pdf-kpi"><div class="pk-l">${mode === "sales" ? "Ort. Yeni Klinik Süresi" : "Onay Bekleyen"}</div><div class="pk-v">${mode === "sales" ? avgDays : data.filter(r=>r.mgrStatus==="Bekliyor").length}</div></div>
+      </div>
+
+      <div class="pdf-charts three">
+        <div class="pdf-chart-img"><h4>Segment Dağılımı</h4><img src="${segImg}" /></div>
+        <div class="pdf-chart-img"><h4>Yeni Klinik vs. Mevcut Cari</h4><img src="${typeImg}" /></div>
+        <div class="pdf-chart-img"><h4>Temsilci Performansı</h4><img src="${repImg}" /></div>
+      </div>
+
+      <table class="pdf-table">
+        <thead>
+          <tr>
+            <th>Tarih / Saat</th>
+            <th>Temsilci</th>
+            <th>İlçe</th>
+            <th>Tip</th>
+            <th>Klinik / Görüşme Özeti</th>
+            <th>Ürünler</th>
+            <th>Segment</th>
+            <th>${mode === "sales" ? "Satış Tutarı" : "Fiyat / Teklif"}</th>
+            <th>${mode === "sales" ? "Kapanış Süresi" : "Müdür Durumu"}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;padding:14px;">Kayıt bulunamadı.</td></tr>`}</tbody>
+      </table>
+
+      <div class="pdf-footer">
+        <span>DIO Implant • Anadolu Yakası Saha Satış Portalı</span>
+        <span>Gizli Kurumsal Rapor • ${new Date().toLocaleString("tr-TR")}</span>
+      </div>
+    `;
+
+    setTimeout(() => window.print(), 250);
+  }
+
+  loadRecords();
+</script>
+</body>
+</html>
